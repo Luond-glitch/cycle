@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>Sally's Wellness • Doctor-Informed Cycle Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="sally.css">
+</head>
+<body>
+<div class="app-container">
+<div class="app-grid" id="appRoot">
+  <!-- LEFT COLUMN: Profile + Gallery -->
+  <div class="glass-card">
+    <div class="card-content">
+      <div class="flex-between">
+        <h2 style="color:#b35d7f;"><i class="fas fa-female"></i> Sally's Wellness</h2>
+        <div><i class="fas fa-share-alt" id="shareBtn" style="cursor:pointer; margin-right: 8px;"></i> <span class="badge" id="roleBadge">Owner</span></div>
+      </div>
+      <div class="text-center" style="margin: 0.8rem 0;">
+        <!-- LOCAL IMAGE - Place your sally.jpeg in the same folder as this HTML file -->
+        <img id="profileImg" src="sally.jpeg" style="border-radius: 50%; object-fit: cover; border: 3px solid #e9a6c2;" />
+        <div style="margin-top: 6px;">
+          <label class="file-upload-label">
+            <i class="fas fa-cloud-upload-alt"></i> Upload new photo 
+            <input type="file" id="profileUploadInput" accept="image/*" style="display: none;">
+          </label>
+        </div>
+        <div style="margin-top: 8px;">
+          <button id="resetToLocalBtn" class="btn-outline btn-sm" style="font-size: 0.7rem;">
+            <i class="fas fa-undo"></i> Reset to local image (sally.jpeg)
+          </button>
+        </div>
+      </div>
+      <div><label>Full name</label><input type="text" id="fullNameInput" value="Sally"></div>
+      <div class="mt-2"><label>Bio / Notes</label><textarea id="bioText" rows="2">🌸 Tracking cycles with self-care, gentle movement & hydration.</textarea></div>
+      <div class="mt-2"><label>Cycle length (days)</label><input type="number" id="cycleLengthInput" value="28" min="21" max="40"></div>
+      <div class="mt-2"><label>Last period start (Day 1)</label><input type="date" id="lastPeriodDate"></div>
+      <button id="saveProfileBtn" class="btn-primary mt-2">💾 Save & Recalculate</button>
+      <hr style="margin: 1rem 0; border-color:#ffdee8;">
+      <h4><i class="fas fa-hand-holding-heart"></i> Support Person</h4>
+      <input type="text" id="partnerName" placeholder="Partner name" value="Sylvester">
+      <div class="flex-between mt-2"><label>Allow partner view dashboard?</label><input type="checkbox" id="partnerAccessToggle"></div>
+      <h4 style="margin-top: 1rem;"><i class="fas fa-images"></i> Wellness Gallery</h4>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <label class="file-upload-label"><i class="fas fa-upload"></i> Upload <input type="file" id="galleryFileInput" accept="image/*" style="display: none;" multiple></label>
+        <button id="addGalleryUrlBtn" class="btn-outline btn-sm"><i class="fas fa-link"></i> Add URL</button>
+      </div>
+      <div id="galleryContainer" class="gallery-grid"></div>
+      <div class="disclaimer"><i class="fas fa-stethoscope"></i> This tool supports wellness tracking. Always consult a doctor for medical concerns.</div>
+    </div>
+  </div>
+
+  <!-- MIDDLE COLUMN: Calendar + Cramps -->
+  <div class="glass-card">
+    <div class="card-content">
+      <div class="flex-between"><h2><i class="far fa-calendar-alt"></i> Cycle Calendar</h2><button id="resetCycleBtn" class="btn-outline btn-sm">⟳ Reset</button></div>
+      <div class="flex-between" style="margin: 10px 0;"><span class="badge" id="todayPhaseBadge" style="background:#b983a0;">loading...</span><span id="crampsAlertBadge" class="badge cramps-badge" style="display: none;"><i class="fas fa-exclamation-triangle"></i> Cramps window</span></div>
+      <div id="calendarNav"></div>
+      <div id="calendarView" class="calendar-grid"></div>
+      
+      <div class="mt-3" style="background: #ffecf0; border-radius: 1.5rem; padding: 1rem;">
+        <h4><i class="fas fa-band-aid"></i> Cramps Tracker (Days 18–23)</h4>
+        <p style="font-size: 0.75rem;">Mild to moderate cramps can be common during luteal phase.</p>
+        <div id="crampsCurrentWindowInfo" style="font-size: 0.7rem; margin: 6px 0;"></div>
+        <div class="cramps-tracker-row">
+          <select id="crampsIntensitySelect">
+            <option value="none">None</option><option value="mild">Mild (manageable)</option><option value="moderate">Moderate (disruptive)</option><option value="severe">Severe (seek advice)</option>
+          </select>
+          <button id="logCrampsBtn" class="btn-outline" style="background:#e9a6c2; color:white;">Log today</button>
+        </div>
+        <div class="doctor-note" id="crampsHealthTip"><i class="fas fa-leaf"></i> Health tip: Gentle heat, hydration, and rest can ease menstrual cramps.</div>
+      </div>
+
+      <div class="mt-3"><i class="fas fa-notes-medical"></i> <strong>Daily symptom & mood log</strong>
+        <div id="selectedDayInfo" style="margin-top: 4px; font-size:0.8rem;">📅 Click any date</div>
+        <select id="moodSelect" class="mt-2"><option>😊 Happy</option><option>😌 Calm</option><option>😢 Sad</option><option>😤 Irritable</option><option>😴 Tired</option></select>
+        <input type="text" id="symptomInput" placeholder="e.g., cramps, headache, bloating" class="mt-2">
+        <button id="logSymptomBtn" class="btn-primary mt-2">📝 Log entry</button>
+      </div>
+      <details style="margin-top: 1rem;">
+        <summary>📋 28-Day cycle reference</summary>
+        <div class="table-container"><div id="phaseTableView"></div></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Alerts + Analytics -->
+  <div class="glass-card">
+    <div class="card-content">
+      <h3><i class="fas fa-bell"></i> Smart Alerts</h3>
+      <div id="alertsContainer"></div>
+      
+      <h3 class="mt-3"><i class="fas fa-chart-line"></i> Mood trend (7 days)</h3>
+      <canvas id="moodChart" width="200" height="140"></canvas>
+      <div class="mt-2"><strong>🩸 Next period:</strong> <span id="nextPeriodPrediction">-</span> <span style="font-size:0.65rem;">(estimate)</span></div>
+      <div><strong>✨ Ovulation window:</strong> <span id="ovulationPrediction">-</span></div>
+      <div><strong>⚠️ Cramps-prone days:</strong> <span id="pmsWindow">Days 18–23</span></div>
+      <div><strong>📊 Cramps logged:</strong> <span id="crampsStats">0 days</span></div>
+      
+      <div class="doctor-note mt-3" id="healthySuggestionBox">
+        <i class="fas fa-apple-alt"></i> <strong>Wellness suggestion:</strong> Listen to your body. Regular sleep and balanced nutrition support hormonal health.
+      </div>
+      <button id="exportShareLinkBtn" class="btn-outline mt-3" style="width:100%"><i class="fas fa-link"></i> Generate share link</button>
+      <p class="disclaimer mt-2"><i class="fas fa-heartbeat"></i> Educational tracking only. Not a substitute for medical advice.</p>
+    </div>
+  </div>
+</div>
+</div>
+<script src="sally.js"></script>
+
+</body>
+</html>
